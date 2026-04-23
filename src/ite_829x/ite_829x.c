@@ -386,7 +386,7 @@ static int __init ite8291_init(void)
 	pr_debug("module init\n");
 
 	// Known not compatible/broken device, do not even load module
-	if (dmi_match(DMI_SYS_VENDOR, "TUXEDO") &&
+	if ((dmi_match(DMI_SYS_VENDOR, "TUXEDO") || dmi_match(DMI_SYS_VENDOR, "Avell")) &&
 	    (dmi_match(DMI_PRODUCT_SKU, "SIRIUS1601") || dmi_match(DMI_PRODUCT_SKU, "SIRIUS1602")))
 		return -ENODEV;
 

@@ -208,12 +208,27 @@ static const struct dmi_system_id tuxedo_dmi_string_match[] = {
 	},
 	{
 		.matches = {
+			DMI_MATCH(DMI_SYS_VENDOR, "Avell"),
+		},
+	},
+	{
+		.matches = {
 			DMI_MATCH(DMI_BOARD_VENDOR, "TUXEDO"),
 		},
 	},
 	{
 		.matches = {
+			DMI_MATCH(DMI_BOARD_VENDOR, "Avell"),
+		},
+	},
+	{
+		.matches = {
 			DMI_MATCH(DMI_CHASSIS_VENDOR, "TUXEDO"),
+		},
+	},
+	{
+		.matches = {
+			DMI_MATCH(DMI_CHASSIS_VENDOR, "Avell"),
 		},
 	},
 	{ }

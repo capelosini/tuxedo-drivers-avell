@@ -1705,6 +1705,7 @@ struct uniwill_device_features_t *uniwill_get_device_features(void)
 		|| dmi_match(DMI_BOARD_NAME, "PF5PU1G")
 		|| dmi_match(DMI_BOARD_NAME, "PULSE1401")
 		|| dmi_match(DMI_BOARD_NAME, "PULSE1501")
+		|| dmi_match(DMI_SYS_VENDOR, "Avell") // Enable by default for Avell
 	;
 
 	uw_feats->uniwill_profile_v1_three_profs = false
@@ -1722,12 +1723,7 @@ struct uniwill_device_features_t *uniwill_get_device_features(void)
 		|| dmi_match(DMI_BOARD_NAME, "XxHP4NAx")
 		|| dmi_match(DMI_BOARD_NAME, "XxKK4NAx_XxSP4NAx")
 		|| dmi_match(DMI_BOARD_NAME, "XxAR4NAx")
-
-		// Note: XMG Fusion removed for now, seem to have
-		// neither same power profile control nor TDP set
-		//|| dmi_match(DMI_BOARD_NAME, "LAPQC71A")
-		//|| dmi_match(DMI_BOARD_NAME, "LAPQC71B")
-		//|| dmi_match(DMI_PRODUCT_NAME, "A60 MUV")
+		|| dmi_match(DMI_BOARD_NAME, "ION") // Support ION series
 	;
 
 	uw_feats->uniwill_profile_v1_three_profs_leds_only = false
@@ -1741,6 +1737,7 @@ struct uniwill_device_features_t *uniwill_get_device_features(void)
 		|| dmi_match(DMI_PRODUCT_SKU, "STELLARIS1XA03")
 		|| dmi_match(DMI_PRODUCT_SKU, "STELLARIS1XI04")
 		|| dmi_match(DMI_PRODUCT_SKU, "STEPOL1XA04")
+		|| dmi_match(DMI_PRODUCT_NAME, "ION") // Support ION series
 #endif
 	;
 
@@ -1760,6 +1757,7 @@ struct uniwill_device_features_t *uniwill_get_device_features(void)
 		|| dmi_match(DMI_BOARD_NAME, "X6KK45xU_X6SP45xU")
 		|| dmi_match(DMI_BOARD_NAME, "X6AR55xU")
 		|| dmi_match(DMI_BOARD_NAME, "X5AR45xS")
+		|| dmi_match(DMI_BOARD_NAME, "ION") // Support ION series
 #endif
 	;
 
