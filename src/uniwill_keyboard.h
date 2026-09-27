@@ -101,6 +101,7 @@ static struct key_entry uniwill_wmi_keymap[] = {
 	{ KE_KEY,	0xffff,				{ KEY_F6 } },
 	{ KE_KEY,	0xffff,				{ KEY_LEFTALT } },
 	{ KE_KEY,	0xffff,				{ KEY_LEFTMETA } },
+	{ KE_KEY,	0xffff,				{ KEY_PROG1 } },
 	{ KE_END,	0 }
 };
 
@@ -296,18 +297,35 @@ static void uniwill_write_kbd_bl_enable(u8 enable)
 void uniwill_event_callb(u32 code)
 {
 	switch (code) {
-		case UNIWILL_OSD_MODE_CHANGE_KEY_EVENT:
-			// Special key combination when mode change key is pressed (the one next to
-			// the power key). Opens TCC by default when installed.
-			input_report_key(uniwill_keyboard_driver.input_device, KEY_LEFTMETA, 1);
-			input_report_key(uniwill_keyboard_driver.input_device, KEY_LEFTALT, 1);
-			input_report_key(uniwill_keyboard_driver.input_device, KEY_F6, 1);
-			input_sync(uniwill_keyboard_driver.input_device);
-			input_report_key(uniwill_keyboard_driver.input_device, KEY_F6, 0);
-			input_report_key(uniwill_keyboard_driver.input_device, KEY_LEFTALT, 0);
-			input_report_key(uniwill_keyboard_driver.input_device, KEY_LEFTMETA, 0);
-			input_sync(uniwill_keyboard_driver.input_device);
+		case UNIWILL_OSD_MODE_CHANGE_KEY_EVENT: {
+			u8 cur_mode = 0x00, next_mode = 0x00;
+			u8 clear_bits = 0xa0 | 0x10;
+			if (uniwill_read_ec_ram(0x0751, &cur_mode) >= 0) {
+				next_mode = cur_mode & ~clear_bits;
+				if (cur_mode & 0x10) {
+					// Currently in Overboost (3) -> cycle to Powersave (1)
+					next_mode |= 0xa0;
+					pr_info("uniwill_keyboard: Mode button -> POWERSAVE (Quiet)\n");
+				} else if (((cur_mode & 0xa0) == 0xa0) || (cur_mode & 0x20)) {
+					// Currently in Powersave (1) -> cycle to Enthusiast / Balanced (2)
+					next_mode |= 0x00;
+					pr_info("uniwill_keyboard: Mode button -> BALANCED (Enthusiast)\n");
+				} else {
+					// Currently in Balanced (2) -> cycle to Overboost / Turbo (3)
+					next_mode |= 0x10;
+					pr_info("uniwill_keyboard: Mode button -> OVERBOOST / TURBO\n");
+				}
+				uniwill_write_ec_ram(0x0751, next_mode);
+			}
+			// Report KEY_PROG1 so userspace does not receive unmapped terminal escape codes
+			if (uniwill_keyboard_driver.input_device != NULL) {
+				input_report_key(uniwill_keyboard_driver.input_device, KEY_PROG1, 1);
+				input_sync(uniwill_keyboard_driver.input_device);
+				input_report_key(uniwill_keyboard_driver.input_device, KEY_PROG1, 0);
+				input_sync(uniwill_keyboard_driver.input_device);
+			}
 			break;
+		}
 		case UNIWILL_OSD_DC_ADAPTER_CHANGE:
 			// Refresh keyboard state and charging settings on cable switch event and make sure that the custom
 			// profile mode is still applied in case it's needed.
@@ -1705,7 +1723,7 @@ struct uniwill_device_features_t *uniwill_get_device_features(void)
 		|| dmi_match(DMI_BOARD_NAME, "PF5PU1G")
 		|| dmi_match(DMI_BOARD_NAME, "PULSE1401")
 		|| dmi_match(DMI_BOARD_NAME, "PULSE1501")
-		|| dmi_match(DMI_SYS_VENDOR, "Avell") // Enable by default for Avell
+		|| (dmi_match(DMI_SYS_VENDOR, "Avell") && !dmi_match(DMI_BOARD_NAME, "ION A70") && !dmi_match(DMI_BOARD_NAME, "ION"))
 	;
 
 	uw_feats->uniwill_profile_v1_three_profs = false
@@ -1724,6 +1742,8 @@ struct uniwill_device_features_t *uniwill_get_device_features(void)
 		|| dmi_match(DMI_BOARD_NAME, "XxKK4NAx_XxSP4NAx")
 		|| dmi_match(DMI_BOARD_NAME, "XxAR4NAx")
 		|| dmi_match(DMI_BOARD_NAME, "ION") // Support ION series
+		|| dmi_match(DMI_BOARD_NAME, "ION A70")
+		|| dmi_match(DMI_PRODUCT_NAME, "ION A70")
 	;
 
 	uw_feats->uniwill_profile_v1_three_profs_leds_only = false
@@ -1738,6 +1758,7 @@ struct uniwill_device_features_t *uniwill_get_device_features(void)
 		|| dmi_match(DMI_PRODUCT_SKU, "STELLARIS1XI04")
 		|| dmi_match(DMI_PRODUCT_SKU, "STEPOL1XA04")
 		|| dmi_match(DMI_PRODUCT_NAME, "ION") // Support ION series
+		|| dmi_match(DMI_PRODUCT_NAME, "ION A70")
 #endif
 	;
 
@@ -1758,9 +1779,9 @@ struct uniwill_device_features_t *uniwill_get_device_features(void)
 		|| dmi_match(DMI_BOARD_NAME, "X6AR55xU")
 		|| dmi_match(DMI_BOARD_NAME, "X5AR45xS")
 		|| dmi_match(DMI_BOARD_NAME, "ION") // Support ION series
+		|| dmi_match(DMI_BOARD_NAME, "ION A70")
 #endif
 	;
-
 
 	if (has_double_pl4(&uw_feats->uniwill_has_double_pl4) != 0)
 		feats_loaded = false;

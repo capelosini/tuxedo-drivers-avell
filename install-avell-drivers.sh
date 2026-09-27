@@ -13,7 +13,9 @@ sudo cp -r "${SRC_DIR}/"* "${DKMS_SRC}/"
 sudo chmod +x "${DKMS_SRC}/dkms-post-install.sh"
 
 echo "==> 2. Registering and building modules with DKMS..."
+sudo dkms remove -m "${PKGNAME}" -v "${VERSION}" --all 2>/dev/null || true
 sudo dkms add -m "${PKGNAME}" -v "${VERSION}"
+sudo dkms build -m "${PKGNAME}" -v "${VERSION}"
 sudo dkms install -m "${PKGNAME}" -v "${VERSION}"
 
 echo "==> 3. Configuring boot-time module loading order..."
@@ -27,11 +29,15 @@ sudo udevadm trigger
 sudo systemd-hwdb update
 sudo udevadm trigger /dev/input/event*
 
-echo "==> 5. Attempting to load drivers into current session..."
+echo "==> 5. Unloading old modules and reloading new drivers into current session..."
+sudo systemctl stop tccd.service 2>/dev/null || true
+sudo modprobe -r tuxedo_io uniwill_wmi clevo_wmi tuxedo_keyboard tuxedo_compatibility_check 2>/dev/null || true
 sudo modprobe led-class-multicolor
 sudo modprobe tuxedo_compatibility_check
 sudo modprobe tuxedo_keyboard
 sudo modprobe uniwill_wmi
+sudo modprobe tuxedo_io
+sudo systemctl start tccd.service 2>/dev/null || true
 
 echo "==> Done! Drivers are installed, configured for boot, and loaded."
 dkms status | grep "${PKGNAME}"
