@@ -1000,7 +1000,14 @@ static int is_auto_boot_and_powershare_supported(bool *status)
 		  dmi_match(DMI_BOARD_NAME, "GM5IXxA") ||
 
 		  // InfinityBook Max Gen10
-		  dmi_match(DMI_BOARD_NAME, "X5KK45xS_X5SP45xS");
+		  dmi_match(DMI_BOARD_NAME, "X5KK45xS_X5SP45xS") ||
+		  dmi_match(DMI_BOARD_NAME, "X6KK45xU_X6SP45xU") ||
+		  dmi_match(DMI_BOARD_NAME, "X5AR45xS") ||
+		  dmi_match(DMI_BOARD_NAME, "X6AR55xU") ||
+
+		  // Stellaris Gen8
+		  dmi_match(DMI_BOARD_NAME, "XxAF5xxx") ||
+		  dmi_match(DMI_BOARD_NAME, "XxAF5xxx_mLED");
 
 	return 0;
 }
@@ -1778,6 +1785,8 @@ struct uniwill_device_features_t *uniwill_get_device_features(void)
 		|| dmi_match(DMI_BOARD_NAME, "X6KK45xU_X6SP45xU")
 		|| dmi_match(DMI_BOARD_NAME, "X6AR55xU")
 		|| dmi_match(DMI_BOARD_NAME, "X5AR45xS")
+		|| dmi_match(DMI_BOARD_NAME, "XxAF5xxx")
+		|| dmi_match(DMI_BOARD_NAME, "XxAF5xxx_mLED")
 		|| dmi_match(DMI_BOARD_NAME, "ION") // Support ION series
 		|| dmi_match(DMI_BOARD_NAME, "ION A70")
 #endif
@@ -2305,6 +2314,9 @@ static int uniwill_keyboard_resume(struct platform_device *dev)
 {
 	struct uniwill_device_features_t *uw_feats = &uniwill_device_features;
 	u8 data;
+
+	// Manual mode might be gone after hibernate, make sure manual mode is set
+	uniwill_write_ec_ram(0x0741, 0x01);
 
 	if (direct_fan_control_suspend) {
 		direct_fan_control_suspend = false;
