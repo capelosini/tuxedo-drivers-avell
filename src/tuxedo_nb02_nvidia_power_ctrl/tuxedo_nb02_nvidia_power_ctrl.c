@@ -21,12 +21,15 @@
 #include <linux/dmi.h>
 #include <linux/module.h>
 #include <linux/platform_device.h>
+#include <linux/pm.h>
 #include <linux/delay.h>
 #include <linux/pci.h>
 
 #include "../uniwill_interfaces.h"
 
 #define __unused __attribute__((unused))
+
+static u8 saved_ctgp_offset;
 
 static ssize_t ctgp_offset_show(struct device * __unused dev,
 				struct device_attribute * __unused attr,
@@ -55,6 +58,8 @@ static ssize_t ctgp_offset_store(struct device * __unused dev,
 	result = uniwill_write_ec_ram(UW_EC_REG_CTGP_DB_CTGP_OFFSET, data);
 	if (result < 0)
 		return result;
+
+	saved_ctgp_offset = data;
 
 	return count;
 }
@@ -238,7 +243,7 @@ static ssize_t tpp_offset_store(struct device * __unused dev,
 DEVICE_ATTR_RW(tpp_offset);
 #endif // DEBUG
 
-static int __init init_db_and_ctgp(void)
+static int apply_db_and_ctgp(u8 ctgp_offset)
 {
 	int result = 0;
 
@@ -249,7 +254,7 @@ static int __init init_db_and_ctgp(void)
 	if (result < 0)
 		return result;
 
-	result = uniwill_write_ec_ram(UW_EC_REG_CTGP_DB_CTGP_OFFSET, 0);
+	result = uniwill_write_ec_ram(UW_EC_REG_CTGP_DB_CTGP_OFFSET, ctgp_offset);
 	if (result < 0)
 		return result;
 
@@ -341,7 +346,7 @@ static int __init tuxedo_nb02_nvidia_power_ctrl_probe(struct platform_device *pd
 	if (result < 0)
 		return result;
 
-	result = init_db_and_ctgp();
+	result = apply_db_and_ctgp(saved_ctgp_offset);
 	if (result < 0)
 		return result;
 
@@ -352,13 +357,40 @@ static int __init tuxedo_nb02_nvidia_power_ctrl_probe(struct platform_device *pd
 	return 0;
 }
 
+static int tuxedo_nb02_nvidia_power_ctrl_suspend(struct device *dev)
+{
+	u8 data = 0;
+
+	if (uniwill_read_ec_ram(UW_EC_REG_CTGP_DB_CTGP_OFFSET, &data) == 0)
+		saved_ctgp_offset = data;
+
+	return 0;
+}
+
+static int tuxedo_nb02_nvidia_power_ctrl_resume(struct device *dev)
+{
+	int result = apply_db_and_ctgp(saved_ctgp_offset);
+
+	if (result < 0)
+		dev_warn(dev, "Failed to restore NVIDIA DB/cTGP EC registers on resume: %d\n", result);
+
+	return 0;
+}
+
+static DEFINE_SIMPLE_DEV_PM_OPS(tuxedo_nb02_nvidia_power_ctrl_pm_ops,
+				  tuxedo_nb02_nvidia_power_ctrl_suspend,
+				  tuxedo_nb02_nvidia_power_ctrl_resume);
+
 
 
 // Boilerplate
 
 static struct platform_device *tuxedo_nb02_nvidia_power_ctrl_device;
 static struct platform_driver tuxedo_nb02_nvidia_power_ctrl_driver = {
-	.driver.name = "tuxedo_nvidia_power_ctrl",
+	.driver = {
+		.name = "tuxedo_nvidia_power_ctrl",
+		.pm = pm_ptr(&tuxedo_nb02_nvidia_power_ctrl_pm_ops),
+	},
 };
 
 static int __init tuxedo_nb02_nvidia_power_ctrl_init(void)

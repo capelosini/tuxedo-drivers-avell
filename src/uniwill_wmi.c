@@ -41,6 +41,9 @@
 #define UW_EC_BUSY_WAIT_CYCLES	30
 #define UW_EC_BUSY_WAIT_DELAY	15
 
+#define UW_WMI_BUF_DWORDS	10
+#define UW_WMI_BUF_SIZE		(UW_WMI_BUF_DWORDS * sizeof(u32))
+
 static bool uniwill_ec_direct = false;
 
 DEFINE_MUTEX(uniwill_ec_lock);
@@ -60,19 +63,19 @@ static int uw_wmi_ec_evaluate(u8 function, u32 arg, u32 *return_buffer)
 	int e_result = 0;
 
 	// Kernel buffer for input argument
-	u32 *wmi_arg = (u32 *) kmalloc(sizeof(u32)*10, GFP_KERNEL);
+	u32 *wmi_arg = kzalloc(UW_WMI_BUF_SIZE, GFP_KERNEL);
 	// Byte reference to the input buffer
 	u8 *wmi_arg_bytes = (u8 *) wmi_arg;
 
 	u8 wmi_instance = 0x00;
 	u32 wmi_method_id = 0x04;
-	struct acpi_buffer wmi_in = { (acpi_size) sizeof(wmi_arg), wmi_arg};
+	struct acpi_buffer wmi_in = { (acpi_size) UW_WMI_BUF_SIZE, wmi_arg };
 	struct acpi_buffer wmi_out = { ACPI_ALLOCATE_BUFFER, NULL };
 
-	mutex_lock(&uniwill_ec_lock);
+	if (!wmi_arg)
+		return -ENOMEM;
 
-	// Zero input buffer
-	memset(wmi_arg, 0x00, 10 * sizeof(u32));
+	mutex_lock(&uniwill_ec_lock);
 
 	// Configure input buffer
 	memcpy(&wmi_arg_bytes[0], &arg, sizeof(arg));
@@ -82,8 +85,9 @@ static int uw_wmi_ec_evaluate(u8 function, u32 arg, u32 *return_buffer)
 	status = wmi_evaluate_method(UNIWILL_WMI_MGMT_GUID_BC, wmi_instance, wmi_method_id, &wmi_in, &wmi_out);
 	out_acpi = (union acpi_object *) wmi_out.pointer;
 
-	if (out_acpi && out_acpi->type == ACPI_TYPE_BUFFER) {
-		memcpy(return_buffer, out_acpi->buffer.pointer, out_acpi->buffer.length);
+	if (out_acpi && out_acpi->type == ACPI_TYPE_BUFFER && return_buffer) {
+		size_t copy_len = min_t(size_t, out_acpi->buffer.length, UW_WMI_BUF_SIZE);
+		memcpy(return_buffer, out_acpi->buffer.pointer, copy_len);
 	} /* else if (out_acpi && out_acpi->type == ACPI_TYPE_INTEGER) {
 		e_result = (u32) out_acpi->integer.value;
 	}*/
@@ -105,7 +109,7 @@ static int uw_wmi_ec_evaluate(u8 function, u32 arg, u32 *return_buffer)
  */
 static int uw_ec_read_addr_wmi(u8 addr_low, u8 addr_high, union uw_ec_read_return *output)
 {
-	u32 uw_data[10];
+	u32 uw_data[UW_WMI_BUF_DWORDS] = { 0 };
 	u32 arg = ((u32)addr_high << 8) | ((u32)addr_low);
 
 	int ret = uw_wmi_ec_evaluate(UNIWILL_WMI_FUNCTION_READ, arg, uw_data);
@@ -125,7 +129,7 @@ static int uw_ec_read_addr_wmi(u8 addr_low, u8 addr_high, union uw_ec_read_retur
  */
 static int uw_ec_write_addr_wmi(u8 addr_low, u8 addr_high, u8 data_low, u8 data_high, union uw_ec_write_return *output)
 {
-	u32 uw_data[10];
+	u32 uw_data[UW_WMI_BUF_DWORDS] = { 0 };
 	u32 arg = ((u32)data_high << 24) | ((u32)data_low << 16) |
 		  ((u32)addr_high << 8) | ((u32)addr_low);
 

@@ -24,6 +24,7 @@
 #include <linux/wmi.h>
 #include <linux/version.h>
 #include "clevo_interfaces.h"
+#include "uniwill_interfaces.h"
 
 static int clevo_wmi_evaluate(u32 wmi_method_id, u32 wmi_arg, union acpi_object **result)
 {
@@ -85,6 +86,11 @@ static int clevo_wmi_probe(struct wmi_device *wdev, const void *dummy_context)
 	union acpi_object *out_obj;
 
 	pr_debug("clevo_wmi driver probe\n");
+
+	if (wmi_has_guid(UNIWILL_WMI_EVENT_GUID_2) && wmi_has_guid(UNIWILL_WMI_MGMT_GUID_BC)) {
+		pr_debug("probe: Uniwill WMI GUIDs present, skipping Clevo WMI probe\n");
+		return -ENODEV;
+	}
 
 	if (!wmi_has_guid(CLEVO_WMI_EVENT_GUID)) {
 		pr_debug("probe: Clevo event guid missing\n");
