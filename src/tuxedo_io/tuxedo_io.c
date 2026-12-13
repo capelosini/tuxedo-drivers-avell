@@ -163,6 +163,9 @@ static int tdp_max_x6xx45xu[] = { 0x64, 0x64, 0x69 };
 static int tdp_min_xxaf5xxx[] = { 0x0a, 0x0a, 0x0a };
 static int tdp_max_xxaf5xxx[] = { 0xd2, 0xd2, 0x1a4 };
 
+static int tdp_min_avell_ion_a70[] = { 0x0a, 0x0a, 0x0a }; // 10 W
+static int tdp_max_avell_ion_a70[] = { 0x5a, 0x73, 0xa0 }; // 90 W PL1, 115 W PL2, 160 W PL4
+
 static int *tdp_min_defs = NULL;
 static int *tdp_max_defs = NULL;
 
@@ -262,6 +265,10 @@ static void uw_id_tdp(void)
 		   dmi_match(DMI_BOARD_NAME, "XxAF5xxx_mLED")) {
 		tdp_min_defs = tdp_min_xxaf5xxx;
 		tdp_max_defs = tdp_max_xxaf5xxx;
+	} else if (dmi_match(DMI_BOARD_NAME, "ION A70") ||
+		   dmi_match(DMI_PRODUCT_NAME, "ION A70")) {
+		tdp_min_defs = tdp_min_avell_ion_a70;
+		tdp_max_defs = tdp_max_avell_ion_a70;
 #endif
 	} else {
 		tdp_min_defs = NULL;

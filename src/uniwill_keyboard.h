@@ -1730,7 +1730,6 @@ struct uniwill_device_features_t *uniwill_get_device_features(void)
 		|| dmi_match(DMI_BOARD_NAME, "PF5PU1G")
 		|| dmi_match(DMI_BOARD_NAME, "PULSE1401")
 		|| dmi_match(DMI_BOARD_NAME, "PULSE1501")
-		|| (dmi_match(DMI_SYS_VENDOR, "Avell") && !dmi_match(DMI_BOARD_NAME, "ION A70") && !dmi_match(DMI_BOARD_NAME, "ION"))
 	;
 
 	uw_feats->uniwill_profile_v1_three_profs = false
@@ -1748,9 +1747,6 @@ struct uniwill_device_features_t *uniwill_get_device_features(void)
 		|| dmi_match(DMI_BOARD_NAME, "XxHP4NAx")
 		|| dmi_match(DMI_BOARD_NAME, "XxKK4NAx_XxSP4NAx")
 		|| dmi_match(DMI_BOARD_NAME, "XxAR4NAx")
-		|| dmi_match(DMI_BOARD_NAME, "ION") // Support ION series
-		|| dmi_match(DMI_BOARD_NAME, "ION A70")
-		|| dmi_match(DMI_PRODUCT_NAME, "ION A70")
 	;
 
 	uw_feats->uniwill_profile_v1_three_profs_leds_only = false
@@ -1764,7 +1760,9 @@ struct uniwill_device_features_t *uniwill_get_device_features(void)
 		|| dmi_match(DMI_PRODUCT_SKU, "STELLARIS1XA03")
 		|| dmi_match(DMI_PRODUCT_SKU, "STELLARIS1XI04")
 		|| dmi_match(DMI_PRODUCT_SKU, "STEPOL1XA04")
-		|| dmi_match(DMI_PRODUCT_NAME, "ION") // Support ION series
+		|| dmi_match(DMI_BOARD_NAME, "ION") // Support ION series
+		|| dmi_match(DMI_BOARD_NAME, "ION A70")
+		|| dmi_match(DMI_PRODUCT_NAME, "ION")
 		|| dmi_match(DMI_PRODUCT_NAME, "ION A70")
 #endif
 	;
@@ -1789,6 +1787,8 @@ struct uniwill_device_features_t *uniwill_get_device_features(void)
 		|| dmi_match(DMI_BOARD_NAME, "XxAF5xxx_mLED")
 		|| dmi_match(DMI_BOARD_NAME, "ION") // Support ION series
 		|| dmi_match(DMI_BOARD_NAME, "ION A70")
+		|| dmi_match(DMI_PRODUCT_NAME, "ION")
+		|| dmi_match(DMI_PRODUCT_NAME, "ION A70")
 #endif
 	;
 
@@ -2257,11 +2257,30 @@ static int uniwill_keyboard_remove(struct platform_device *dev)
 static void uniwill_keyboard_remove(struct platform_device *dev)
 #endif
 {
-	if (uw_charging_prio_loaded)
+	if (uw_charging_prio_loaded) {
 		sysfs_remove_group(&dev->dev.kobj, &uw_charging_prio_attr_group);
+		uw_charging_prio_loaded = false;
+	}
 
-	if (uw_charging_profile_loaded)
+	if (uw_charging_profile_loaded) {
 		sysfs_remove_group(&dev->dev.kobj, &uw_charging_profile_attr_group);
+		uw_charging_profile_loaded = false;
+	}
+
+	if (uw_ac_auto_boot_loaded) {
+		sysfs_remove_group(&dev->dev.kobj, &uw_ac_auto_boot_attr_group);
+		uw_ac_auto_boot_loaded = false;
+	}
+
+	if (uw_usb_powershare_loaded) {
+		sysfs_remove_group(&dev->dev.kobj, &uw_usb_powershare_attr_group);
+		uw_usb_powershare_loaded = false;
+	}
+
+	if (uw_mini_led_local_dimming_loaded) {
+		sysfs_remove_group(&dev->dev.kobj, &uw_mini_led_local_dimming_attr_group);
+		uw_mini_led_local_dimming_loaded = false;
+	}
 
 	uw_battery_uninit();
 

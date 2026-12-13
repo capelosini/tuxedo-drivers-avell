@@ -14,10 +14,6 @@ evdev:atkbd:dmi:*:svnTUXEDO:*:rnDN50Z-140HC-YD:*
 # Avell (Notebooks based on the same ODM chassis)
 ###########################################################
 
-# Avell notebooks with board_vendor NB02
-evdev:atkbd:dmi:*:svnAvell:*:rvnNB02:*
+# Avell ION A70 (Uniwill/Tongfang NB02 chassis; DMI modalias strips spaces)
+evdev:atkbd:dmi:*:svnAvell:*:rnIONA70:*
  KEYBOARD_KEY_f8=fn
-
-# Avell equivalent to TUXEDO InfinityFlex 14 Gen1
-evdev:atkbd:dmi:*:svnAvell:*:rnDN50Z-140HC-YD:*
- KEYBOARD_KEY_6e=fn

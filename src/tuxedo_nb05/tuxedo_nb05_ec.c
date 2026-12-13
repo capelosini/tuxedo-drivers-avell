@@ -154,16 +154,6 @@ static const struct dmi_system_id tuxedo_nb05_id_table[] = {
 		.driver_data = &data_pulse,
 	},
 	{
-		.ident = PULSE1403,
-		.matches = {
-			DMI_MATCH(DMI_SYS_VENDOR, "Avell"),
-			DMI_MATCH(DMI_BOARD_VENDOR, "NB05"),
-			DMI_MATCH(DMI_PRODUCT_SKU, "PULSE1403"),
-		},
-		.callback = dmi_check_callback,
-		.driver_data = &data_pulse,
-	},
-	{
 		.ident = PULSE1404,
 		.matches = {
 			DMI_MATCH(DMI_SYS_VENDOR, "TUXEDO"),
@@ -174,29 +164,9 @@ static const struct dmi_system_id tuxedo_nb05_id_table[] = {
 		.driver_data = &data_pulse,
 	},
 	{
-		.ident = PULSE1404,
-		.matches = {
-			DMI_MATCH(DMI_SYS_VENDOR, "Avell"),
-			DMI_MATCH(DMI_BOARD_VENDOR, "NB05"),
-			DMI_MATCH(DMI_PRODUCT_SKU, "PULSE1404"),
-		},
-		.callback = dmi_check_callback,
-		.driver_data = &data_pulse,
-	},
-	{
 		.ident = IFLX14I01,
 		.matches = {
 			DMI_MATCH(DMI_SYS_VENDOR, "TUXEDO"),
-			DMI_MATCH(DMI_BOARD_VENDOR, "NB05"),
-			DMI_MATCH(DMI_PRODUCT_SKU, "IFLX14I01"),
-		},
-		.callback = dmi_check_callback,
-		.driver_data = &data_infinityflex,
-	},
-	{
-		.ident = IFLX14I01,
-		.matches = {
-			DMI_MATCH(DMI_SYS_VENDOR, "Avell"),
 			DMI_MATCH(DMI_BOARD_VENDOR, "NB05"),
 			DMI_MATCH(DMI_PRODUCT_SKU, "IFLX14I01"),
 		},

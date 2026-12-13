@@ -197,7 +197,7 @@ static int __init tuxedo_nb04_power_profiles_probe(struct platform_device *pdev)
 	pr_debug("driver probe\n");
 
 	// Sirius uses other platform control interface
-	if ((dmi_match(DMI_SYS_VENDOR, "TUXEDO") || dmi_match(DMI_SYS_VENDOR, "Avell")) &&
+	if (dmi_match(DMI_SYS_VENDOR, "TUXEDO") &&
 	    dmi_match(DMI_PRODUCT_SKU, "SIRIUS1601"))
 		return -ENODEV;
 

@@ -241,19 +241,7 @@ static const struct dmi_system_id force_no_ec_led_control[] = {
 	},
 	{
 		.matches = {
-			DMI_MATCH(DMI_SYS_VENDOR, "Avell"),
-			DMI_MATCH(DMI_PRODUCT_SKU, "STELLARIS1XA05"),
-		},
-	},
-	{
-		.matches = {
 			DMI_MATCH(DMI_SYS_VENDOR, "TUXEDO"),
-			DMI_MATCH(DMI_PRODUCT_SKU, "STELLSL15I06"),
-		},
-	},
-	{
-		.matches = {
-			DMI_MATCH(DMI_SYS_VENDOR, "Avell"),
 			DMI_MATCH(DMI_PRODUCT_SKU, "STELLSL15I06"),
 		},
 	},
@@ -269,19 +257,7 @@ static const struct dmi_system_id kbl_type_fixed_color_5_levels[] = {
 	},
 	{
 		.matches = {
-			DMI_MATCH(DMI_SYS_VENDOR, "Avell"),
-			DMI_MATCH(DMI_BOARD_NAME, "GXxHRXx"),
-		},
-	},
-	{
-		.matches = {
 			DMI_MATCH(DMI_SYS_VENDOR, "TUXEDO"),
-			DMI_MATCH(DMI_BOARD_NAME, "GXxMRXx"),
-		},
-	},
-	{
-		.matches = {
-			DMI_MATCH(DMI_SYS_VENDOR, "Avell"),
 			DMI_MATCH(DMI_BOARD_NAME, "GXxMRXx"),
 		},
 	},
@@ -293,31 +269,13 @@ static const struct dmi_system_id kbl_type_fixed_color_5_levels[] = {
 	},
 	{
 		.matches = {
-			DMI_MATCH(DMI_SYS_VENDOR, "Avell"),
-			DMI_MATCH(DMI_BOARD_NAME, "XxHP4NAx"),
-		},
-	},
-	{
-		.matches = {
 			DMI_MATCH(DMI_SYS_VENDOR, "TUXEDO"),
 			DMI_MATCH(DMI_BOARD_NAME, "XxKK4NAx_XxSP4NAx"),
 		},
 	},
 	{
 		.matches = {
-			DMI_MATCH(DMI_SYS_VENDOR, "Avell"),
-			DMI_MATCH(DMI_BOARD_NAME, "XxKK4NAx_XxSP4NAx"),
-		},
-	},
-	{
-		.matches = {
 			DMI_MATCH(DMI_SYS_VENDOR, "TUXEDO"),
-			DMI_MATCH(DMI_BOARD_NAME, "XxAR4NAx"),
-		},
-	},
-	{
-		.matches = {
-			DMI_MATCH(DMI_SYS_VENDOR, "Avell"),
 			DMI_MATCH(DMI_BOARD_NAME, "XxAR4NAx"),
 		},
 	},
